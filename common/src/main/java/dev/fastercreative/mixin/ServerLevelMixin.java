@@ -2,7 +2,10 @@ package dev.fastercreative.mixin;
 
 import dev.fastercreative.WorldSessions;
 import dev.fastercreative.CreativeDimensions;
+import dev.fastercreative.CreativeTerrain;
+import dev.fastercreative.CreativeStructures;
 import dev.fastercreative.DimensionSessions;
+import dev.fastercreative.GeneratorItem;
 import dev.fastercreative.PlayerRoles;
 import dev.fastercreative.RealmGuard;
 import java.util.function.BooleanSupplier;
@@ -29,6 +32,16 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(ServerLevel.class)
 abstract class ServerLevelMixin {
+    @Inject(method = "tick", at = @At("TAIL"))
+    private void fasterCreative$generateRegions(BooleanSupplier time, CallbackInfo callback) {
+        var level = (ServerLevel) (Object) this;
+        if (CreativeDimensions.managed(level) && !level.players().isEmpty()) {
+            GeneratorItem.tickPreviews(level);
+            CreativeTerrain.tick(level);
+            CreativeStructures.tick(level);
+        }
+    }
+
     @Inject(method = "addEntity", at = @At("HEAD"), cancellable = true)
     private void fasterCreative$rejectCrossGroupInsertion(Entity entity, CallbackInfoReturnable<Boolean> callback) {
         if (entity.level() instanceof ServerLevel

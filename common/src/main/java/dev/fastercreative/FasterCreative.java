@@ -21,6 +21,8 @@ public final class FasterCreative {
     public static final String MOD_ID = "faster_creative";
     public static final Logger LOGGER = LogUtils.getLogger();
     public static Supplier<Item> saveItem;
+    public static Supplier<Item> structureItem;
+    public static Supplier<Item> biomeGeneratorItem;
     public static BiConsumer<ServerPlayer, FeaturePacket.ToClient> featureSender;
     public static ServerSender serverSender;
     public static Predicate<ServerPlayer> clientSupportsSwitch;

@@ -3,7 +3,6 @@ package dev.fastercreative.mixin;
 import dev.fastercreative.PlayerGameModeAccess;
 import dev.fastercreative.DimensionSessions;
 import dev.fastercreative.RealmGuard;
-import dev.fastercreative.WorldSessions;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -65,10 +64,6 @@ abstract class ServerPlayerGameModeMixin implements PlayerGameModeAccess {
 
     @Inject(method = "changeGameModeForPlayer", at = @At("HEAD"), cancellable = true)
     private void fasterCreative$rejectNonCreative(GameType gameMode, CallbackInfoReturnable<Boolean> callback) {
-        if (RealmGuard.quarantined(player)) {
-            if (gameMode != GameType.SPECTATOR) callback.setReturnValue(false);
-        } else if (gameMode != GameType.CREATIVE && (WorldSessions.isChild(player.getServer()) || DimensionSessions.creative(player))) {
-            callback.setReturnValue(false);
-        }
+        if (!DimensionSessions.roleModeAllowed(player, gameMode)) callback.setReturnValue(false);
     }
 }

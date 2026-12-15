@@ -39,6 +39,10 @@ public final class FasterCreativeNeoForge {
         };
         DeferredRegister.Items items = DeferredRegister.createItems(FasterCreative.MOD_ID);
         FasterCreative.saveItem = items.<Item>register("creative_save", CreativeSaveItem::new);
+        FasterCreative.structureItem = items.<Item>register("structure_builder", StructureBuilderItem::new);
+        FasterCreative.biomeGeneratorItem = items.<Item>register("biome_generator", GeneratorItem::new);
+        // Preserve the item ID in old inventories. Its only action is now structure placement.
+        items.<Item>register("dimension_generator", StructureBuilderItem::new);
         items.register(events);
         FasterCreative.serverSender = PacketDistributor::sendToPlayer;
         FasterCreative.featureSender = PacketDistributor::sendToPlayer;
@@ -82,6 +86,8 @@ public final class FasterCreativeNeoForge {
     private void addToCreativeTab(BuildCreativeModeTabContentsEvent event) {
         if (event.getTabKey().equals(CreativeModeTabs.TOOLS_AND_UTILITIES)) {
             event.accept(FasterCreative.saveItem.get());
+            event.accept(FasterCreative.structureItem.get());
+            event.accept(FasterCreative.biomeGeneratorItem.get());
         }
     }
 }

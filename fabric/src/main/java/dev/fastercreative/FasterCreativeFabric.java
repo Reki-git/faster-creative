@@ -24,10 +24,18 @@ public final class FasterCreativeFabric implements ModInitializer {
         };
         var save = Registry.register(BuiltInRegistries.ITEM, FasterCreative.id("creative_save"), new CreativeSaveItem());
         FasterCreative.saveItem = () -> save;
+        var structure = Registry.register(BuiltInRegistries.ITEM, FasterCreative.id("structure_builder"), new StructureBuilderItem());
+        FasterCreative.structureItem = () -> structure;
+        var biomeGenerator = Registry.register(BuiltInRegistries.ITEM, FasterCreative.id("biome_generator"), new GeneratorItem());
+        // Preserve the item ID in old inventories. Its only action is now structure placement.
+        Registry.register(BuiltInRegistries.ITEM, FasterCreative.id("dimension_generator"), new StructureBuilderItem());
+        FasterCreative.biomeGeneratorItem = () -> biomeGenerator;
         FasterCreative.serverSender = ServerPlayNetworking::send;
         FasterCreative.featureSender = ServerPlayNetworking::send;
         FasterCreative.clientSupportsSwitch = player -> ServerPlayNetworking.canSend(player, ControlPacket.ToClient.TYPE);
         ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.TOOLS_AND_UTILITIES).register(entries -> entries.accept(save));
+        ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.TOOLS_AND_UTILITIES).register(entries -> entries.accept(structure));
+        ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.TOOLS_AND_UTILITIES).register(entries -> entries.accept(biomeGenerator));
         PayloadTypeRegistry.playC2S().register(ControlPacket.ToServer.TYPE, ControlPacket.ToServer.CODEC);
         PayloadTypeRegistry.playS2C().register(ControlPacket.ToClient.TYPE, ControlPacket.ToClient.CODEC);
         PayloadTypeRegistry.playC2S().register(FeaturePacket.ToServer.TYPE, FeaturePacket.ToServer.CODEC);

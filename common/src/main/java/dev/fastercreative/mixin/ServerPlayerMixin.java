@@ -55,11 +55,7 @@ abstract class ServerPlayerMixin {
     @Inject(method = "setGameMode", at = @At("HEAD"), cancellable = true)
     private void fasterCreative$enforceCreative(GameType mode, CallbackInfoReturnable<Boolean> callback) {
         ServerPlayer player = (ServerPlayer) (Object) this;
-        if (RealmGuard.quarantined(player)) {
-            if (mode != GameType.SPECTATOR) callback.setReturnValue(false);
-        } else if (mode != GameType.CREATIVE && (WorldSessions.isChild(player.getServer()) || DimensionSessions.creative(player))) {
-            callback.setReturnValue(false);
-        }
+        if (!DimensionSessions.roleModeAllowed(player, mode)) callback.setReturnValue(false);
     }
 
     @Inject(method = "die", at = @At("TAIL"))

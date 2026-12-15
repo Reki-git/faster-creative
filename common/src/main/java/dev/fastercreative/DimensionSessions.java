@@ -29,6 +29,14 @@ public final class DimensionSessions {
         return PlayerRoles.creative(player);
     }
 
+    public static boolean roleModeAllowed(ServerPlayer player, GameType mode) {
+        if (RealmGuard.quarantined(player)) return mode == GameType.SPECTATOR;
+        if (WorldSessions.isChild(player.getServer())) return mode == GameType.CREATIVE;
+        if (!creative(player)) return true;
+        return mode == GameType.CREATIVE || mode == GameType.SPECTATOR
+                && CreativeDimensions.managed(player.serverLevel()) && RealmGuard.marked(player);
+    }
+
     public static boolean constructingCreative(GameProfile profile) { return CONSTRUCTING_CREATIVE.get() == profile; }
 
     public static ServerPlayer createRole(MinecraftServer server, ServerLevel target, GameProfile profile, ClientInformation info) {
@@ -134,8 +142,9 @@ public final class DimensionSessions {
                 target = savedLevel;
                 replacement.setServerLevel(target);
             }
-            var mode = toCreative ? GameType.CREATIVE : stored.map(data -> GameType.byId(data.getInt("playerGameType")))
-                    .orElse(server.getDefaultGameType());
+            var mode = stored.map(data -> GameType.byId(data.getInt("playerGameType")))
+                    .orElse(toCreative ? GameType.CREATIVE : server.getDefaultGameType());
+            if (toCreative && mode != GameType.SPECTATOR) mode = GameType.CREATIVE;
             ((PlayerGameModeAccess) replacement.gameMode).fasterCreative$loadMode(mode);
             target.getChunk(replacement.blockPosition());
         } catch (RuntimeException | java.io.IOException failure) {

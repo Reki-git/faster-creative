@@ -4,7 +4,7 @@ license="All Rights Reserved"
 
 [[mods]]
 modId="faster_creative"
-version="0.1.0beta"
+version="0.1.2beta"
 displayName="我开个创 / Faster Creative"
 description="Separate creative dimensions with independent player inventories."
 

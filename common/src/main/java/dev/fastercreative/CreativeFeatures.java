@@ -8,6 +8,8 @@ import net.minecraft.nbt.NbtOps;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.Pose;
+import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.storage.LevelResource;
 
@@ -18,14 +20,18 @@ public final class CreativeFeatures {
     private CreativeFeatures() {}
 
     public static boolean allowed(ServerPlayer player) {
-        return WorldSessions.isConnectedPlayer(player) && player.isAlive() && player.isCreative()
+        return activeRole(player) && player.isCreative();
+    }
+
+    private static boolean activeRole(ServerPlayer player) {
+        return WorldSessions.isConnectedPlayer(player) && player.isAlive() && !RealmGuard.quarantined(player)
                 && RealmGuard.marked(player)
                 && CreativeDimensions.managed(player.serverLevel())
                 && player.getUUID().equals(PlayerRoles.storageIdentity(player.getGameProfile().getId(), true));
     }
 
     public static void handle(ServerPlayer player, FeaturePacket.ToServer packet) {
-        if (!allowed(player)) return;
+        if (!activeRole(player)) return;
         boolean settings = switch (packet.action()) {
             case OPEN_RULES, SAVE_RULES, RESET_PROMPT, RESET_CONFIRM -> true;
             default -> false;
@@ -34,6 +40,7 @@ public final class CreativeFeatures {
             player.sendSystemMessage(Component.translatable("faster_creative.reset_denied"));
             return;
         }
+        if (!settings && packet.action() != FeaturePacket.Action.TOGGLE_CREATIVE_MODE && !player.isCreative()) return;
         try {
             switch (packet.action()) {
                 case OPEN_RULES -> FasterCreative.featureSender.accept(player, new FeaturePacket.ToClient(
@@ -47,6 +54,9 @@ public final class CreativeFeatures {
                     CreativeDimensions.rulesConfigured(player.serverLevel(), rules.createTag());
                     player.sendSystemMessage(Component.translatable("faster_creative.rules_saved"));
                 }
+                case GENERATOR_OPTIONS -> GeneratorItem.options(player, packet.hand(), packet.value());
+                case GENERATOR_SELECT -> GeneratorItem.select(player, packet.hand(), packet.value(), packet.data());
+                case TOGGLE_CREATIVE_MODE -> toggleMode(player);
                 case RESET_PROMPT -> requestReset(player);
                 case RESET_CONFIRM -> confirmReset(player, packet.value());
                 default -> { }
@@ -54,6 +64,23 @@ public final class CreativeFeatures {
         } catch (java.io.IOException | IllegalArgumentException failure) {
             FasterCreative.LOGGER.error("Could not update the creative dimension's options", failure);
             player.sendSystemMessage(Component.translatable("faster_creative.save_error", failure.getMessage()));
+        }
+    }
+
+    private static void toggleMode(ServerPlayer player) {
+        if (player.isSpectator()) {
+            var body = player.getDimensions(Pose.STANDING).makeBoundingBox(player.position());
+            if (!player.serverLevel().noCollision(player, body)) {
+                player.displayClientMessage(Component.translatable("faster_creative.mode_obstructed"), true);
+                return;
+            }
+            player.setCamera(player);
+            player.setGameMode(GameType.CREATIVE);
+        } else if (player.isCreative()) {
+            player.closeContainer();
+            player.stopUsingItem();
+            ((PlayerGameModeAccess) player.gameMode).fasterCreative$stopMining();
+            player.setGameMode(GameType.SPECTATOR);
         }
     }
 

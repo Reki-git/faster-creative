@@ -1,6 +1,6 @@
 subprojects {
     group = 'dev.fastercreative'
-    version = '0.1.0beta'
+    version = '0.1.2beta'
 
     plugins.withType(JavaPlugin).configureEach {
         java {

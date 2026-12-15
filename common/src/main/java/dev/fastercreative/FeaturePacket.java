@@ -10,7 +10,8 @@ import net.minecraft.world.InteractionHand;
 public final class FeaturePacket {
     private FeaturePacket() {}
     public enum Action {
-        OPEN_RULES, SAVE_RULES, SELECT_STRUCTURE, STRUCTURES, NOTICE, RESET_PROMPT, RESET_CONFIRM
+        OPEN_RULES, SAVE_RULES, SELECT_STRUCTURE, STRUCTURES, NOTICE, RESET_PROMPT, RESET_CONFIRM,
+        GENERATOR_SOURCES, GENERATOR_OPTIONS, GENERATOR_SELECT, GENERATOR_PREVIEW, TOGGLE_CREATIVE_MODE
     }
 
     private static CompoundTag readTag(RegistryFriendlyByteBuf buffer) {
