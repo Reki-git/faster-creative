@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "id": "faster_creative",
+  "version": "0.1.0beta",
+  "name": "我开个创 / Faster Creative",
+  "description": "Separate creative dimensions with independent player inventories.",
+  "environment": "*",
+  "entrypoints": {"main": ["dev.fastercreative.FasterCreativeFabric"], "client": ["dev.fastercreative.FasterCreativeFabricClient"]},
+  "mixins": ["faster_creative.mixins.json"],
+  "depends": {"fabricloader": ">=0.16.14", "minecraft": "1.21.1", "java": ">=21", "fabric-api": "*"}
+}
+

@@ -1,0 +1,20 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "dev.fastercreative.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "AnvilMenuMixin", "ChildHandshakeMixin", "ChildLoginMixin", "ConnectionMixin", "MainServerMixin", "PlayerListMixin", "PlayerDataStorageMixin",
+    "DimensionEntityMixin", "DimensionPlayerListAccess", "RoleIdentityMixin", "RolePlayerInfoPacketMixin", "DimensionArgumentMixin", "CreativeStorageMixin",
+    "DimensionCommandsMixin", "DimensionCommandSourceMixin", "DimensionSelectorMixin", "RuleValueAccess",
+    "DimensionGameRuleMixin", "DimensionTimeMixin", "DimensionWeatherMixin", "DimensionDifficultyMixin",
+    "DimensionTeleportCommandMixin", "DimensionLoginMixin", "DimensionPortalMixin", "EndDragonFightAccess",
+    "ServerCommonListenerMixin", "ServerConnectionAccess", "ServerListenerAccess", "ServerPlayerMixin", "RealmActionMixin",
+    "ServerChunkCacheMixin", "ServerLevelMixin", "ServerPlayerGameModeMixin", "WorldSpawnAccess"
+  ],
+  "client": [
+    "BackgroundIntegratedServerMixin", "BackgroundLoadingOverlayMixin", "BackgroundWindowMixin", "ClientConnectionMixin", "ClientLoginAccess", "ClientRoleMixin", "ClientPlayerInfoMixin", "ConnectScreenMixin", "CreateWorldMixin", "CreativeHudMixin", "EditWorldMixin", "GameConfigMixin", "IntegratedRoleSaveMixin", "IrisDimensionMixin", "IrisPipelineMixin", "LoadingScreenMixin", "MinecraftMixin", "PauseScreenMixin", "PlayerSkinMixin"
+  ],
+  "server": ["ChildDedicatedMainMixin"],
+  "injectors": { "defaultRequire": 1 }
+}
